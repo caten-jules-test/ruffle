@@ -1,111 +1,49 @@
 package flash.filesystem {
-    import __ruffle__.stub_constructor;
-    import __ruffle__.stub_getter;
-    import __ruffle__.stub_method;
-
     import flash.net.FileReference;
 
+    [Ruffle(InstanceAllocator)]
     [API("661")]
     public class File extends FileReference {
-        private static var _applicationDirectory:File = null;
-        private static var _applicationStorageDirectory:File = null;
-        private static var _documentsDirectory:File = null;
-        private static var _userDirectory:File = null;
-
         public function File(path:String = null) {
-            stub_constructor("flash.filesystem.File");
+            this.file_constructor(path);
         }
 
-        public static function get applicationDirectory():File {
-            stub_getter("flash.filesystem.File", "applicationDirectory");
+        private native function file_constructor(path:String):void;
 
-            if (_applicationDirectory === null) {
-                _applicationDirectory = new File();
-            }
+        public static native function get applicationDirectory():File;
 
-            return _applicationDirectory;
-        }
+        public static native function get applicationStorageDirectory():File;
 
-        public static function get applicationStorageDirectory():File {
-            stub_getter("flash.filesystem.File", "applicationStorageDirectory");
+        public static native function get documentsDirectory():File;
 
-            if (_applicationStorageDirectory === null) {
-                _applicationStorageDirectory = new File();
-            }
+        public static native function get userDirectory():File;
 
-            return _applicationStorageDirectory;
-        }
+        public static native function get desktopDirectory():File;
 
-        public static function get documentsDirectory():File {
-            stub_getter("flash.filesystem.File", "documentsDirectory");
+        public static native function get separator():String;
 
-            if (_documentsDirectory === null) {
-                _documentsDirectory = new File();
-            }
+        public native function resolvePath(path:String):File;
 
-            return _documentsDirectory;
-        }
+        public native function get exists():Boolean;
 
-        public static function get userDirectory():File {
-            stub_getter("flash.filesystem.File", "userDirectory");
+        public native function get isDirectory():Boolean;
 
-            if (_userDirectory === null) {
-                _userDirectory = new File();
-            }
+        public native function get nativePath():String;
 
-            return _userDirectory;
-        }
+        public native function get url():String;
 
-        public static function get separator():String {
-            stub_getter("flash.filesystem.File", "separator");
+        public native function canonicalize():void;
 
-            return "/";
-        }
+        public native function createDirectory():void;
 
-        public function resolvePath(path:String):File {
-            stub_method("flash.filesystem.File", "resolvePath");
+        public native function deleteDirectory(deleteDirectoryContents:Boolean = false):void;
 
-            return new File();
-        }
+        public native function deleteFile():void;
 
-        public function get exists():Boolean {
-            stub_getter("flash.filesystem.File", "exists");
+        public native function getDirectoryListing():Array;
 
-            return false;
-        }
+        public native function moveTo(newLocation:FileReference, overwrite:Boolean = false):void;
 
-        public function get nativePath():String {
-            stub_getter("flash.filesystem.File", "nativePath");
-
-            return "";
-        }
-
-        public function get url():String {
-            stub_getter("flash.filesystem.File", "url");
-
-            return "";
-        }
-
-        public function canonicalize():void {
-            stub_method("flash.filesystem.File", "canonicalize");
-        }
-
-        public function createDirectory():void {
-            stub_method("flash.filesystem.File", "createDirectory");
-        }
-
-        public function deleteDirectory(deleteDirectoryContents:Boolean = false):void {
-            stub_method("flash.filesystem.File", "deleteDirectory");
-        }
-
-        public function getDirectoryListing():Array {
-            stub_method("flash.filesystem.File", "getDirectoryListing");
-
-            return [];
-        }
-
-        public function moveTo(newLocation:FileReference, overwrite:Boolean = false):void {
-            stub_method("flash.filesystem.File", "moveTo");
-        }
+        public native function copyTo(newLocation:FileReference, overwrite:Boolean = false):void;
     }
 }

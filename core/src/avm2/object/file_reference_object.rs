@@ -7,6 +7,7 @@ use gc_arena::{Collect, DynamicRoot, Gc, GcWeak, Rootable};
 use ruffle_common::utils::HasPrefixField;
 use std::cell::{Cell, Ref, RefCell};
 use std::fmt;
+use std::path::PathBuf;
 
 pub fn file_reference_allocator<'gc>(
     class: ClassObject<'gc>,
@@ -20,6 +21,7 @@ pub fn file_reference_allocator<'gc>(
             base,
             reference: RefCell::new(FileReference::None),
             loaded: Cell::new(false),
+            path: RefCell::new(None),
         },
     ))
     .into())
@@ -52,7 +54,7 @@ impl<'gc> TObject<'gc> for FileReferenceObject<'gc> {
     }
 }
 
-impl FileReferenceObject<'_> {
+impl<'gc> FileReferenceObject<'gc> {
     pub fn init_from_dialog_result(self, result: Box<dyn FileDialogResult>) -> FileReference {
         self.0
             .reference
@@ -69,6 +71,14 @@ impl FileReferenceObject<'_> {
 
     pub fn loaded(self) -> bool {
         self.0.loaded.get()
+    }
+
+    pub fn path(self) -> Ref<'gc, Option<PathBuf>> {
+        Gc::as_ref(self.0).path.borrow()
+    }
+
+    pub fn set_path(self, path: Option<PathBuf>) {
+        self.0.path.replace(path);
     }
 }
 
@@ -87,6 +97,9 @@ pub struct FileReferenceObjectData<'gc> {
     reference: RefCell<FileReference>,
 
     loaded: Cell<bool>,
+
+    #[collect(require_static)]
+    path: RefCell<Option<PathBuf>>,
 }
 
 impl fmt::Debug for FileReferenceObject<'_> {

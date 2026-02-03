@@ -15,6 +15,7 @@ use crate::backend::navigator::SuccessResponse;
 use crate::backend::ui::FontDefinition;
 use crate::backend::{
     audio::{AudioBackend, AudioManager},
+    filesystem::FileSystemBackend,
     log::LogBackend,
     navigator::{NavigatorBackend, Request},
     storage::StorageBackend,
@@ -312,6 +313,7 @@ pub struct Player {
     audio: Box<dyn AudioBackend>,
     navigator: Box<dyn NavigatorBackend>,
     storage: Box<dyn StorageBackend>,
+    filesystem: Box<dyn FileSystemBackend>,
     log: Box<dyn LogBackend>,
     ui: Box<dyn UiBackend>,
     video: Box<dyn VideoBackend>,
@@ -2282,6 +2284,7 @@ impl Player {
                 page_url: &mut this.page_url,
                 instance_counter: &mut this.instance_counter,
                 storage: this.storage.deref_mut(),
+                filesystem: this.filesystem.deref_mut(),
                 log: this.log.deref_mut(),
                 video: this.video.deref_mut(),
                 avm1_shared_objects,
@@ -2570,6 +2573,7 @@ pub struct PlayerBuilder {
     navigator: Option<Box<dyn NavigatorBackend>>,
     renderer: Option<Box<dyn RenderBackend>>,
     storage: Option<Box<dyn StorageBackend>>,
+    filesystem: Option<Box<dyn FileSystemBackend>>,
     ui: Option<Box<dyn UiBackend>>,
     video: Option<Box<dyn VideoBackend>>,
 
@@ -2623,6 +2627,7 @@ impl PlayerBuilder {
             navigator: None,
             renderer: None,
             storage: None,
+            filesystem: None,
             ui: None,
             video: None,
 
@@ -2718,6 +2723,13 @@ impl PlayerBuilder {
     #[inline]
     pub fn with_storage(mut self, storage: Box<dyn StorageBackend>) -> Self {
         self.storage = Some(storage);
+        self
+    }
+
+    /// Sets the filesystem backend of the player.
+    #[inline]
+    pub fn with_filesystem(mut self, filesystem: Box<dyn FileSystemBackend>) -> Self {
+        self.filesystem = Some(filesystem);
         self
     }
 
@@ -2973,6 +2985,9 @@ impl PlayerBuilder {
         let storage = self
             .storage
             .unwrap_or_else(|| Box::new(storage::MemoryStorageBackend::new()));
+        let filesystem = self
+            .filesystem
+            .unwrap_or_else(|| Box::new(filesystem::NullFileSystemBackend::new()));
         let ui = self
             .ui
             .unwrap_or_else(|| Box::new(ui::NullUiBackend::new()));
@@ -2995,6 +3010,7 @@ impl PlayerBuilder {
                 navigator,
                 renderer,
                 storage,
+                filesystem,
                 ui,
                 video,
 
